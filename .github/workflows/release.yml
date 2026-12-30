@@ -51,7 +51,7 @@ jobs:
       - name: Make Gradlew Executable
         run: chmod +x gradlew
 
-      - name: Determine Version and Release Policy
+      - name: Determine Version
         id: versioning
         run: |
           TAG=""
@@ -89,25 +89,14 @@ jobs:
             GRADLE_CODE="1"
           fi
 
-          # Determine whether to publish release
-          SHOULD_PUBLISH="false"
-          if [ "${{ github.event_name }}" = "release" ] || \
-             [ "${{ github.event_name }}" = "workflow_dispatch" ] || \
-             [[ "${{ github.ref }}" == refs/tags/* ]] || \
-             [[ "${{ github.event.head_commit.message }}" == *"[release]"* ]]; then
-            SHOULD_PUBLISH="true"
-          fi
-
           echo "TAG_NAME=$TAG" >> $GITHUB_ENV
           echo "VERSION_NAME=$CLEAN_VERSION" >> $GITHUB_ENV
           echo "VERSION_CODE=$GRADLE_CODE" >> $GITHUB_ENV
-          echo "SHOULD_PUBLISH=$SHOULD_PUBLISH" >> $GITHUB_ENV
 
           echo "============================================="
           echo "Resolved Tag Name:     $TAG"
           echo "Resolved Version Name: $CLEAN_VERSION"
           echo "Resolved Version Code: $GRADLE_CODE"
-          echo "Publish Release:       $SHOULD_PUBLISH"
           echo "============================================="
 
       - name: Build Release APK
@@ -145,7 +134,6 @@ jobs:
           retention-days: 14
 
       - name: Publish APK to GitHub Release
-        if: env.SHOULD_PUBLISH == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.TAG_NAME }}
